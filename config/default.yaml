@@ -1,0 +1,133 @@
+# -------------------------------------------------------------
+# Default configuration for AHA-TD3 rocket landing experiments
+# Values taken directly from the revised manuscript (Sec. II, III, V).
+# -------------------------------------------------------------
+
+seed: 42
+device: "cuda"      # fallback: cpu
+
+# ============================================================
+# Vehicle (Section V-A)
+# ============================================================
+vehicle:
+  wet_mass_kg: 5200.0
+  dry_mass_kg: 4000.0
+  height_m: 12.0
+  diameter_m: 2.25
+  thrust_max_N: 160000.0
+  thrust_min_N: 40000.0            # 25% throttle floor
+  gimbal_max_rad: 0.15             # ~8.6 deg, typical gimbal limit
+  thrust_rate_max: 400000.0        # N/s, actuator bandwidth
+  Isp_s: 285.0                     # specific impulse -> mass flow
+  g0: 9.80665
+  # Inertia tensor (kg*m^2) for a slender cylinder (approximate)
+  inertia_diag: [18000.0, 18000.0, 900.0]   # Ixx, Iyy, Izz
+  aero_ref_area_m2: 3.98           # pi * r^2 with r = 1.125 m
+  # Cd(Mach) treated as constant in the simulator for clarity;
+  # the ±15% multiplicative uncertainty is applied at reset.
+  Cd_nominal: 1.2
+
+# ============================================================
+# Initial conditions (Training distribution, Section V-A)
+# ============================================================
+init_distribution:
+  altitude_range_m:  [4500.0, 5500.0]
+  horizontal_offset_m: [-500.0, 500.0]     # applied to x and y independently
+  horizontal_vel_m_s: [100.0, 140.0]
+  vertical_vel_m_s:  [-20.0, 20.0]
+  attitude_deg_range: 15.0                 # tilt from vertical
+
+# ============================================================
+# Disturbances (Section V-A)
+# ============================================================
+disturbances:
+  turbulence_sigma_low_alt: 2.0    # m/s, near landing
+  turbulence_sigma_high_alt: 5.0   # m/s, at initial altitude
+  aero_coef_uncertainty: 0.15      # ±15%
+  thrust_exec_sigma: 0.02          # 2% std dev
+  gimbal_error_deg: 0.5
+  wind_shear_enabled: true
+
+# ============================================================
+# Sensor noise (Section V-A)
+# ============================================================
+sensor:
+  position_sigma_high_alt_m: 1.0
+  position_sigma_low_alt_m: 0.10
+  velocity_sigma_m_s: 0.10
+  attitude_sigma_deg: 0.5
+
+# ============================================================
+# Simulation
+# ============================================================
+simulation:
+  dt_inner_s: 0.001                # 1 kHz integration step (tactical)
+  strategic_period_steps: 100      # 10 Hz -> every 100 tactical steps
+  max_episode_time_s: 180.0        # safety cap (~3 min)
+  ground_altitude_m: 0.0
+
+# ============================================================
+# Reward (Section II, Eqs. for J_fuel / J_position / J_velocity)
+# ============================================================
+reward:
+  w_fuel: 0.001                    # penalize thrust magnitude
+  w_position: 0.01                 # running position tracking
+  w_velocity: 0.05                 # running velocity tracking
+  w_attitude: 0.02                 # keep vertical
+  w_constraint: 10.0               # per-step violation penalty
+  terminal_success: 200.0
+  terminal_crash: -400.0
+  terminal_position_tol_m: 5.0
+  terminal_velocity_tol_m_s: 2.0
+  terminal_tilt_tol_deg: 10.0
+
+# ============================================================
+# Algorithm hyperparameters (Table 1 of the paper)
+# ============================================================
+algo:
+  gamma: 0.99
+  tau: 0.005                       # soft target update
+  actor_lr: 3.0e-4
+  critic_lr: 3.0e-4
+  policy_noise: 0.2                # target policy smoothing noise
+  noise_clip: 0.5                  # clip range
+  exploration_noise: 0.1
+  policy_delay: 2                  # delayed actor update 'd'
+  batch_size: 256
+  replay_capacity_tactical: 1000000
+  replay_capacity_strategic: 200000
+  warmup_steps: 10000              # random actions before learning
+
+  # Network architectures (Section III-B)
+  strategic_hidden: [512, 256, 128]
+  tactical_hidden:  [256, 128, 64]
+  strategic_action_dim: 8          # high-level directive vector
+  tactical_action_dim: 4           # [throttle, gimbal_x, gimbal_y, roll]
+
+  # Adaptive mechanism (Section III-C)
+  adapt_enabled: true
+  adapt_lr: 1.0e-5
+  adapt_threshold: 0.8             # activates when tracking error > threshold
+  adapt_trust_region: 0.05         # max parameter deviation (L2)
+  adapt_frozen_layers: 2           # freeze lowest-N layers (truncated BP)
+  adapt_window_steps: 500
+  adapt_cooldown_steps: 1000
+
+# ============================================================
+# Training schedule
+# ============================================================
+training:
+  episodes: 10000
+  max_steps_per_episode: 20000     # 20s at 1 kHz
+  eval_every_episodes: 100
+  save_every_episodes: 500
+  parallel_envs: 32                # distributed training (paper: 32)
+  log_dir: "runs"
+
+# ============================================================
+# Evaluation
+# ============================================================
+evaluation:
+  num_episodes: 1000
+  success_position_tol_m: 5.0
+  success_velocity_tol_m_s: 2.0
