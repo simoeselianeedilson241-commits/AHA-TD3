@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite our paper."
+title: "AHA-TD3: Adaptive Hardware-Accelerated TD3 for Reusable Rocket Trajectory Optimization"
+abstract: >
+  Reference implementation of the Adaptive Hardware-Accelerated Twin Delayed
+  DDPG (AHA-TD3) framework for reusable rocket powered-descent landing. The
+  repository provides a 6-DOF rocket landing environment, the hierarchical
+  (strategic / tactical) policy architecture, the online adaptive mechanism,
+  baseline TD3, hybrid baselines (GA-DDPG, PSO-MPC, NN-GA), and a cycle-
+  accurate FPGA inference simulator with Q8.8 fixed-point quantization.
+authors:
+  - family-names: "Yao"
+    given-names: "Wen-Gang"
+    affiliation: "School of Computer Science, Northwestern Polytechnical University"
+  - family-names: "Guo"
+    given-names: "Yang-Ming"
+    affiliation: "School of Cybersecurity, Northwestern Polytechnical University"
+    email: "zrkx2491@outlook.com"
+  - family-names: "Mao"
+    given-names: "Li-Min"
+  - family-names: "Zhang"
+    given-names: "Lei-Lei"
+    affiliation: "Xi'An Microelectronics Technology Research Institute"
+  - family-names: "Guo"
+    given-names: "Kuo"
+    affiliation: "School of Computer Science, Northwestern Polytechnical University"
+keywords:
+  - reinforcement learning
+  - rocket landing
+  - trajectory optimization
+  - FPGA acceleration
+  - adaptive control
+  - reusable launch vehicle
+license: MIT
+version: "0.1.0"
+date-released: 2026-04-23
+preferred-citation:
+  type: article
+  title: "Adaptive Rocket Trajectory Optimization via Reinforcement Learning and FPGA Acceleration"
+  authors:
+    - family-names: "Yao"
+      given-names: "Wen-Gang"
+    - family-names: "Guo"
+      given-names: "Yang-Ming"
+    - family-names: "Mao"
+      given-names: "Li-Min"
+    - family-names: "Zhang"
+      given-names: "Lei-Lei"
+    - family-names: "Guo"
+      given-names: "Kuo"
+  # Fill in these once the paper is published:
+  year: 2026
+  # journal: "..."
+  # volume: "..."
+  # doi: "..."
